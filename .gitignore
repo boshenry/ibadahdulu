@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+*.db
+*.db-shm
+*.db-wal
+.env
+.DS_Store
+assets/audio/*.mp3
+!assets/audio/.gitkeep
+tmp_*.txt
