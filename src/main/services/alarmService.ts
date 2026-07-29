@@ -209,7 +209,34 @@ VALUES (?, ?, ?, ?, ?, ?, ?, 'missed', 0, ?, ?)
   async triggerTest(prayerKey: string): Promise<ActiveAlarmEvent> {
     const setting = this.getSettingByPrayerKey(prayerKey);
     if (!setting) throw new Error("Alarm tidak ditemukan.");
-    return this.openAlarm(setting, dayjs().format("YYYY-MM-DDTHH:mm:ss"));
+    const scheduledFor = this.getScheduledForSetting(setting);
+    return this.openAlarm(setting, scheduledFor);
+  }
+
+  private getScheduledForSetting(setting: AlarmSetting): string {
+    const todayStr = dayjs().format("YYYY-MM-DD");
+    try {
+      const row = this.db.prepare("SELECT * FROM prayer_schedules ORDER BY fetched_at DESC LIMIT 1").get() as Record<string, string> | undefined;
+      if (row) {
+        const scheduleDate = row.schedule_date || todayStr;
+        if (setting.reminderType === "schedule_time" && row[setting.prayerKey]) {
+          return `${scheduleDate}T${row[setting.prayerKey]}:00`;
+        }
+        if (setting.reminderType === "fixed_time" && setting.fixedTime) {
+          return `${scheduleDate}T${setting.fixedTime}:00`;
+        }
+        if ((setting.reminderType === "relative_before" || setting.reminderType === "relative_after") && setting.relativeTo && row[setting.relativeTo]) {
+          const baseTime = dayjs(`${scheduleDate} ${row[setting.relativeTo]}`, "YYYY-MM-DD HH:mm");
+          return baseTime.add(setting.offsetMinutes ?? 0, "minute").format("YYYY-MM-DDTHH:mm:ss");
+        }
+      }
+    } catch {
+      // Fallback
+    }
+    if (setting.fixedTime) {
+      return `${todayStr}T${setting.fixedTime}:00`;
+    }
+    return dayjs().format("YYYY-MM-DDTHH:mm:ss");
   }
 
   private createAlarmWindow(activeEvent: ActiveAlarmEvent): void {

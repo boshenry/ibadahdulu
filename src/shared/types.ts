@@ -165,6 +165,7 @@ export interface IbadahDuluApi {
   app: {
     bootstrap(): Promise<AppBootstrap>;
     fitCurrentWindow(input: FitCurrentWindowInput): Promise<void>;
+    relaunch(): Promise<void>;
   };
   settings: {
     get(): Promise<AppSettings>;

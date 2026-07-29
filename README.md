@@ -2,7 +2,7 @@
 
 Ibadah Dulu adalah aplikasi desktop Windows untuk pengingat sholat wajib dan ibadah sunnah. Aplikasi berjalan secara local-first, tanpa login, tanpa iklan, tanpa analytics, dan tanpa cloud sync.
 
-> Status rilis: Beta 0.5.1
+> Status rilis: Beta 0.6.0
 
 ## Menggunakan aplikasi
 

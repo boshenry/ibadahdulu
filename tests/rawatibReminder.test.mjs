@@ -74,7 +74,7 @@ test("package summary combines fardhu and rawatib into one popup package", async
   assert.deepEqual(summary, {
     title: "Dzuhur + Rawatib",
     totalRakaat: 10,
-    breakdown: "Fardhu Dzuhur 4 rakaat + Qobliyah Dzuhur 4 rakaat + Ba'diyah Dzuhur 2 rakaat",
+    breakdown: "Qobliyah Dzuhur 4 rakaat + Fardhu Dzuhur 4 rakaat + Ba'diyah Dzuhur 2 rakaat",
     hasRawatib: true
   });
 });

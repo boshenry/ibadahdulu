@@ -41,7 +41,7 @@ export function getRawatibRemindersForFardhu(fardhuKey: string, settings: AlarmS
 export function getPrayerPackageSummary(
   fardhuName: string,
   fardhuRakaat: number,
-  reminders: Array<Pick<RawatibReminder, "displayName" | "rakaat">>
+  reminders: Array<Pick<RawatibReminder, "displayName" | "rakaat" | "timing">>
 ): PrayerPackageSummary {
   const fardhuBreakdown = "Fardhu " + fardhuName + " " + fardhuRakaat + " rakaat";
   if (reminders.length === 0) {
@@ -53,15 +53,21 @@ export function getPrayerPackageSummary(
     };
   }
 
+  const beforeBreakdown = reminders
+    .filter((reminder) => reminder.timing === "before")
+    .map((reminder) => reminder.displayName + " " + reminder.rakaat + " rakaat");
+
+  const afterBreakdown = reminders
+    .filter((reminder) => reminder.timing === "after")
+    .map((reminder) => reminder.displayName + " " + reminder.rakaat + " rakaat");
+
+  const fullParts = [...beforeBreakdown, fardhuBreakdown, ...afterBreakdown];
   const rawatibRakaat = reminders.reduce((total, reminder) => total + reminder.rakaat, 0);
-  const rawatibBreakdown = reminders
-    .map((reminder) => reminder.displayName + " " + reminder.rakaat + " rakaat")
-    .join(" + ");
 
   return {
     title: fardhuName + " + Rawatib",
     totalRakaat: fardhuRakaat + rawatibRakaat,
-    breakdown: fardhuBreakdown + " + " + rawatibBreakdown,
+    breakdown: fullParts.join(" + "),
     hasRawatib: true
   };
 }

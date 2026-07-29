@@ -230,7 +230,10 @@ function EmptySchedule({ needsLocation, onOpenSettings }: { needsLocation: boole
     <div className="empty-state flagship-empty">
       <h3>{needsLocation ? "Mulai dari lokasi" : "Jadwal belum tersedia"}</h3>
       <p>{needsLocation ? "Pilih provinsi dan kabupaten/kota dulu agar aplikasi bisa mengambil jadwal sholat yang tepat." : "Sambungkan internet lalu refresh jadwal. Jika sudah pernah tersimpan, aplikasi akan memakai cache saat offline."}</p>
-      {needsLocation ? <button className="primary" onClick={onOpenSettings}>Pilih lokasi sekarang</button> : null}
+      <div style={{ display: "flex", gap: "8px", justifyContent: "center", marginTop: "12px" }}>
+        {needsLocation ? <button className="primary" onClick={onOpenSettings}>Pilih lokasi sekarang</button> : null}
+        <button className="secondary" onClick={() => void window.ibadahDulu.app.relaunch()}>Restart Aplikasi</button>
+      </div>
     </div>
   );
 }
@@ -311,7 +314,7 @@ function rakaatForPrayer(key: PrayerKey): number {
 function Icon({ name }: { name: IconName }) {
   switch (name) {
     case "chevron": return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></svg>;
-    case "refresh": return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7" /><path d="M20 4v6h-6" /></svg>;
+    case "refresh": return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>;
     case "bell": return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>;
     case "pin": return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
     case "external": return <svg className="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6" /><path d="m10 14 10-10" /><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5" /></svg>;

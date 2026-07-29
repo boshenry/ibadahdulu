@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import packageInfo from "../../package.json";
 import type { TodayScheduleResult } from "../shared/types";
 import { AboutPage } from "./pages/AboutPage";
@@ -9,7 +9,7 @@ import { GuidePage } from "./pages/GuidePage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 type Page = "dashboard" | "alarm" | "panduan" | "settings" | "tentang";
-type IconName = "home" | "bell" | "book" | "pin" | "gear" | "check" | "sun" | "mihrab";
+type IconName = "home" | "bell" | "book" | "pin" | "gear" | "check" | "sun" | "mihrab" | "refresh";
 
 const pageLabels: Record<Page, string> = {
   dashboard: "Dashboard",
@@ -153,9 +153,10 @@ function App() {
               <span>{formatTime(clock)} WIB</span>
             </div>
           </div>
-          <button className="settings-gear" aria-label="Tentang aplikasi" onClick={() => setPage("tentang")}>
-            <Icon name="gear" />
-          </button>
+          <div className="status-actions">
+            <div role="button" tabIndex={0} className="settings-gear" aria-label="Restart Aplikasi" title="Restart Aplikasi" onClick={() => void window.ibadahDulu.app.relaunch()}><Icon name="refresh" /></div>
+            <div role="button" tabIndex={0} className="settings-gear" aria-label="Tentang aplikasi" title="Tentang Aplikasi" onClick={() => setPage("tentang")}><Icon name="gear" /></div>
+          </div>
         </div>
       </header>
 
@@ -212,10 +213,11 @@ function Icon({ name }: { name: IconName }) {
     case "bell": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>;
     case "book": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H7a3 3 0 0 0-3 3z" /><path d="M4 5.5V22" /><path d="M8 7h8" /></svg>;
     case "pin": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>;
-    case "gear": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /><path d="M19 12a7 7 0 0 0-.1-1.1l2-1.5-2-3.5-2.4 1a7.7 7.7 0 0 0-1.9-1.1L14.3 3h-4.6l-.4 2.8A7.7 7.7 0 0 0 7.4 7L5 6 3 9.4l2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.1l-2 1.5 2 3.5 2.4-1a7.7 7.7 0 0 0 1.9 1.1l.4 2.8h4.6l.4-2.8a7.7 7.7 0 0 0 1.9-1.1l2.4 1 2-3.5-2-1.5c0-.3.1-.7.1-1.1Z" /></svg>;
+    case "gear": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>;
     case "check": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" /></svg>;
     case "sun": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>;
     case "mihrab": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M5 21h14" /><path d="M7 21V10a5 5 0 0 1 10 0v11" /><path d="M10 21v-8a2 2 0 0 1 4 0v8" /><path d="M12 2v3" /><path d="M9.5 5.5 12 3l2.5 2.5" /></svg>;
+    case "refresh": return <svg aria-hidden="true" className="ui-icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
   }
 }
 

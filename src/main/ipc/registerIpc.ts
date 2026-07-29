@@ -1,4 +1,4 @@
-﻿import { BrowserWindow, ipcMain, screen } from "electron";
+import { BrowserWindow, app, ipcMain, screen } from "electron";
 import type { AlarmScheduler } from "../scheduler/alarmScheduler.js";
 import type { AlarmService } from "../services/alarmService.js";
 import type { AppSettingsService } from "../services/appSettingsService.js";
@@ -18,6 +18,11 @@ interface Services {
 }
 
 export function registerIpcHandlers(services: Services): void {
+  ipcMain.handle("app:relaunch", async () => {
+    app.relaunch();
+    app.exit(0);
+  });
+
   ipcMain.handle("app:bootstrap", async () => {
     const today = await services.schedules.refreshToday();
     services.scheduler.reschedule();

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { AlarmLog, AlarmMode, AlarmSetting, AudioStatus } from "../../shared/types";
 
 export function AlarmPage() {
@@ -218,8 +218,45 @@ function TimeControl({ setting, onUpdate }: Pick<AlarmSectionProps, "onUpdate"> 
   if (setting.reminderType === "fixed_time") {
     return <input className="time-input" type="time" value={setting.fixedTime ?? "08:00"} onChange={(event) => void onUpdate(setting, { fixedTime: event.target.value })} />;
   }
-  if (setting.reminderType === "relative_before" || setting.reminderType === "relative_after") {
-    return <input className="time-input" type="number" min={-180} max={180} value={setting.offsetMinutes ?? 0} onChange={(event) => void onUpdate(setting, { offsetMinutes: Number(event.target.value) })} />;
+  if (setting.reminderType === "relative_before") {
+    const positiveMinutes = Math.abs(setting.offsetMinutes ?? 60);
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <input
+          className="time-input"
+          style={{ width: "64px" }}
+          type="number"
+          min={5}
+          max={180}
+          value={positiveMinutes}
+          onChange={(event) => {
+            const val = Math.abs(Number(event.target.value));
+            void onUpdate(setting, { offsetMinutes: -val });
+          }}
+        />
+        <small className="muted" style={{ fontSize: "11px", whiteSpace: "nowrap" }}>menit sebelum {formatPrayerName(setting.relativeTo)}</small>
+      </div>
+    );
+  }
+  if (setting.reminderType === "relative_after") {
+    const positiveMinutes = Math.abs(setting.offsetMinutes ?? 0);
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        <input
+          className="time-input"
+          style={{ width: "64px" }}
+          type="number"
+          min={0}
+          max={180}
+          value={positiveMinutes}
+          onChange={(event) => {
+            const val = Math.abs(Number(event.target.value));
+            void onUpdate(setting, { offsetMinutes: val });
+          }}
+        />
+        <small className="muted" style={{ fontSize: "11px", whiteSpace: "nowrap" }}>menit setelah {formatPrayerName(setting.relativeTo)}</small>
+      </div>
+    );
   }
   return <span className="muted">Sesuai jadwal</span>;
 }

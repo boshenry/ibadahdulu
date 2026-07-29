@@ -216,18 +216,29 @@ export function AlarmPopupPage({ alarmLogId }: { alarmLogId: string }) {
 }
 
 function getPackageSteps(event: ActiveAlarmEvent): PackageStep[] {
-  return [
-    {
-      label: `Fardhu ${event.setting.displayName}`,
-      meta: `${event.setting.rakaat} rakaat`,
-      note: getFardhuStepNote(event.setting.prayerKey)
-    },
-    ...event.rawatibReminders.map((reminder) => ({
+  const beforeSteps: PackageStep[] = event.rawatibReminders
+    .filter((reminder) => reminder.timing === "before")
+    .map((reminder) => ({
       label: reminder.displayName,
       meta: `${reminder.rakaat} rakaat`,
-      note: reminder.timing === "before" ? "sebelum fardhu" : "setelah fardhu"
-    }))
-  ];
+      note: "sebelum fardhu"
+    }));
+
+  const fardhuStep: PackageStep = {
+    label: `Fardhu ${event.setting.displayName}`,
+    meta: `${event.setting.rakaat} rakaat`,
+    note: getFardhuStepNote(event.setting.prayerKey)
+  };
+
+  const afterSteps: PackageStep[] = event.rawatibReminders
+    .filter((reminder) => reminder.timing === "after")
+    .map((reminder) => ({
+      label: reminder.displayName,
+      meta: `${reminder.rakaat} rakaat`,
+      note: "setelah fardhu"
+    }));
+
+  return [...beforeSteps, fardhuStep, ...afterSteps];
 }
 
 function getFardhuPrompt(prayerKey: string, displayName: string): string {

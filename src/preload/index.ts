@@ -4,7 +4,8 @@ import type { AlarmAction, FitCurrentWindowInput, IbadahDuluApi, ProvinceOption,
 const api: IbadahDuluApi = {
   app: {
     bootstrap: () => ipcRenderer.invoke("app:bootstrap"),
-    fitCurrentWindow: (input: FitCurrentWindowInput) => ipcRenderer.invoke("app:fit-current-window", input)
+    fitCurrentWindow: (input: FitCurrentWindowInput) => ipcRenderer.invoke("app:fit-current-window", input),
+    relaunch: () => ipcRenderer.invoke("app:relaunch")
   },
   settings: {
     get: () => ipcRenderer.invoke("settings:get"),

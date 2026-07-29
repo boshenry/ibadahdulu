@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CityOption, LocationRecord, ProvinceOption } from "../../shared/types";
 
 type LoadState = "idle" | "loading" | "error";
@@ -11,7 +11,6 @@ export function LocationPage({ onSaved }: { onSaved: () => Promise<void> }) {
   const [activeLocation, setActiveLocation] = useState<LocationRecord | null>(null);
   const [state, setState] = useState<LoadState>("idle");
   const [message, setMessage] = useState<string | null>(null);
-  const [geoSuggestion, setGeoSuggestion] = useState<string | null>(null);
 
   const selectedProvince = provinces.find((item) => item.id === provinceId) ?? activeProvinceOption(activeLocation, provinceId);
   const selectedCity = cities.find((item) => item.id === cityId) ?? activeCityOption(activeLocation, cityId);
@@ -60,18 +59,6 @@ export function LocationPage({ onSaved }: { onSaved: () => Promise<void> }) {
     }
   }
 
-  function detectLocation() {
-    if (!navigator.geolocation) {
-      setGeoSuggestion("Perangkat ini tidak menyediakan geolocation.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => setGeoSuggestion(`Saran koordinat: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}. Tetap pilih provinsi dan kabupaten/kota secara manual.`),
-      () => setGeoSuggestion("Izin lokasi ditolak atau lokasi tidak tersedia. Pilih manual tetap bisa digunakan."),
-      { enableHighAccuracy: false, timeout: 8000 }
-    );
-  }
-
   async function saveLocation() {
     if (!selectedProvince || !selectedCity) {
       setMessage("Pilih provinsi dan kabupaten/kota dulu.");
@@ -85,7 +72,7 @@ export function LocationPage({ onSaved }: { onSaved: () => Promise<void> }) {
         provinceName: selectedProvince.name,
         cityId: selectedCity.id,
         cityName: selectedCity.name,
-        source: geoSuggestion ? "geolocation_suggestion" : "manual"
+        source: "manual"
       });
       setActiveLocation(saved);
       await window.ibadahDulu.schedule.refreshToday();
@@ -111,11 +98,7 @@ export function LocationPage({ onSaved }: { onSaved: () => Promise<void> }) {
         {activeLocation ? (
           <div className="notice calm">Lokasi tersimpan: {activeLocation.cityName}, {activeLocation.provinceName}</div>
         ) : null}
-        <p className="muted">Deteksi lokasi hanya memberi saran. Jadwal dipakai setelah kamu mengonfirmasi provinsi dan kabupaten/kota.</p>
-        <div className="action-row">
-          <button className="secondary" onClick={detectLocation}>Deteksi lokasi dari perangkat</button>
-        </div>
-        {geoSuggestion ? <div className="notice calm">{geoSuggestion}</div> : null}
+        <p className="muted">Pilih provinsi dan kabupaten/kota untuk menyinkronkan jadwal sholat harian.</p>
         {message ? <div className={state === "error" ? "notice" : "notice calm"}>{message}</div> : null}
 
         <label>
